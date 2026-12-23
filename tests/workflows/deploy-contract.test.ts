@@ -15,19 +15,28 @@ describe("GitHub Pages deployment contracts", () => {
 
   it("builds committed static content without fetching Notion", () => {
     const deploy = workflow("deploy.yml");
-    const resolvePosition = deploy.indexOf("node scripts/deploy/resolve-pages-path.mjs");
-    const buildPosition = deploy.indexOf("npm run build:no-fetch");
-    const uploadPosition = deploy.indexOf("uses: actions/upload-pages-artifact@v3");
-    const deployPosition = deploy.indexOf("uses: actions/deploy-pages@v4");
+    const buildJobStart = deploy.indexOf("  build:");
+    const deployJobStart = deploy.indexOf("\n  deploy:");
+    const buildJob = deployJobStart > buildJobStart ? deploy.slice(buildJobStart, deployJobStart) : "";
+    const deployJob = deployJobStart > -1 ? deploy.slice(deployJobStart) : "";
+    const resolvePosition = buildJob.indexOf("node scripts/deploy/resolve-pages-path.mjs");
+    const buildPosition = buildJob.indexOf("npm run build:no-fetch");
+    const uploadPosition = buildJob.indexOf("uses: actions/upload-pages-artifact@v5");
+    const configurePosition = deployJob.indexOf("uses: actions/configure-pages@v6");
+    const deployPosition = deployJob.indexOf("uses: actions/deploy-pages@v5");
 
     expect(deploy).toContain('branches: ["main"]');
     expect(deploy).toContain("workflow_dispatch:");
     expect(deploy).not.toMatch(/workflow_run|Fetch Notion content/);
-    expect(deploy).toContain("ref: main");
-    expect(deploy).toContain("name: github-pages");
+    expect(buildJobStart).toBeGreaterThan(-1);
+    expect(deployJobStart).toBeGreaterThan(buildJobStart);
+    expect(buildJob).toContain("ref: main");
+    expect(buildJob).toContain("name: github-pages");
+    expect(buildJob).toContain("deployment: false");
+    expect(buildJob).toContain("node-version-file: .nvmrc");
+    expect(buildJob).not.toContain("actions/deploy-pages@");
     expect(deploy).toContain("group: pages-production");
     expect(deploy).toContain("cancel-in-progress: true");
-    expect(deploy).toContain("node-version-file: .nvmrc");
     expect(deploy).not.toMatch(/fetch-notion|NOTION_TOKEN|NOTION_DATA_SOURCE_ID/);
     expect(deploy).not.toMatch(
       /validate:content|lint:ci|typecheck|test:unit|validate:export|test:e2e|test:lighthouse|audit:react|audit:prod/,
@@ -37,15 +46,24 @@ describe("GitHub Pages deployment contracts", () => {
     expect(buildPosition).toBeGreaterThan(resolvePosition);
     expect(deploy).not.toContain("node scripts/deploy/publish-ads-txt.mjs");
     expect(uploadPosition).toBeGreaterThan(buildPosition);
-    expect(deployPosition).toBeGreaterThan(uploadPosition);
+    expect(deployJob).toContain("needs: build");
+    expect(deployJob).toContain("timeout-minutes: 30");
+    expect(deployJob).toContain("name: github-pages");
+    expect(deployJob).toContain("contents: read");
+    expect(deployJob).toContain("id-token: write");
+    expect(deployJob).toContain("pages: write");
+    expect(configurePosition).toBeGreaterThan(-1);
+    expect(deployPosition).toBeGreaterThan(configurePosition);
   });
 
   it("passes public build configuration through repository variables", () => {
     const deploy = workflow("deploy.yml");
     const buildStart = deploy.indexOf("- name: Build static export");
-    const buildEnd = deploy.indexOf("- uses: actions/configure-pages@v5", buildStart);
+    const buildEnd = deploy.indexOf("- name: Upload verified Pages artifact", buildStart);
     const buildStep = deploy.slice(buildStart, buildEnd);
 
+    expect(buildStart).toBeGreaterThan(-1);
+    expect(buildEnd).toBeGreaterThan(buildStart);
     expect(buildStep).toContain("ADSENSE_ACCOUNT: \${{ vars.ADSENSE_ACCOUNT }}");
     expect(buildStep).toContain("GA4_PROPERTY_ID: \${{ vars.GA4_PROPERTY_ID }}");
     expect(buildStep).toContain("SEARCH_CONSOLE_VERIFICATION: \${{ vars.SEARCH_CONSOLE_VERIFICATION }}");
@@ -74,18 +92,48 @@ describe("GitHub Pages deployment contracts", () => {
 
   it("builds and deploys fetched Notion content directly, without committing it to git", () => {
     const fetchNotion = workflow("fetch-notion.yml");
-    const fetchPosition = fetchNotion.indexOf("run: npm run fetch-notion");
-    const buildPosition = fetchNotion.indexOf("npm run build:no-fetch");
-    const uploadPosition = fetchNotion.indexOf("uses: actions/upload-pages-artifact@v3");
-    const deployPosition = fetchNotion.indexOf("uses: actions/deploy-pages@v4");
+    const fetchJobStart = fetchNotion.indexOf("  fetch:");
+    const deployJobStart = fetchNotion.indexOf("\n  deploy:");
+    const fetchJob = deployJobStart > fetchJobStart ? fetchNotion.slice(fetchJobStart, deployJobStart) : "";
+    const deployJob = deployJobStart > -1 ? fetchNotion.slice(deployJobStart) : "";
+    const fetchPosition = fetchJob.indexOf("run: npm run fetch-notion");
+    const buildPosition = fetchJob.indexOf("npm run build:no-fetch");
+    const uploadPosition = fetchJob.indexOf("uses: actions/upload-pages-artifact@v5");
+    const configurePosition = deployJob.indexOf("uses: actions/configure-pages@v6");
+    const deployPosition = deployJob.indexOf("uses: actions/deploy-pages@v5");
 
     expect(fetchNotion).not.toMatch(/commit-sync|git push|git commit/);
-    expect(fetchNotion).toContain("id-token: write");
-    expect(fetchNotion).toContain("pages: write");
     expect(fetchNotion).toContain("group: pages-production");
+    expect(fetchJobStart).toBeGreaterThan(-1);
+    expect(deployJobStart).toBeGreaterThan(fetchJobStart);
+    expect(fetchJob).toContain("name: github-pages");
+    expect(fetchJob).toContain("deployment: false");
+    expect(fetchJob).not.toContain("actions/deploy-pages@");
     expect(fetchPosition).toBeGreaterThan(-1);
     expect(buildPosition).toBeGreaterThan(fetchPosition);
     expect(uploadPosition).toBeGreaterThan(buildPosition);
-    expect(deployPosition).toBeGreaterThan(uploadPosition);
+    expect(deployJob).toContain("needs: fetch");
+    expect(deployJob).toContain("timeout-minutes: 30");
+    expect(deployJob).toContain("name: github-pages");
+    expect(deployJob).toContain("contents: read");
+    expect(deployJob).toContain("id-token: write");
+    expect(deployJob).toContain("pages: write");
+    expect(configurePosition).toBeGreaterThan(-1);
+    expect(deployPosition).toBeGreaterThan(configurePosition);
+  });
+
+  it("uses Node 24-compatible GitHub Actions major versions across workflows", () => {
+    for (const name of ["deploy.yml", "fetch-notion.yml"]) {
+      const content = workflow(name);
+
+      expect(content).toContain("uses: actions/checkout@v7");
+      expect(content).toContain("uses: actions/setup-node@v7");
+      expect(content).toContain("uses: actions/configure-pages@v6");
+      expect(content).toContain("uses: actions/upload-pages-artifact@v5");
+      expect(content).toContain("uses: actions/deploy-pages@v5");
+      expect(content).not.toMatch(
+        /actions\/(?:checkout@v4|setup-node@v4|configure-pages@v5|upload-pages-artifact@v3|deploy-pages@v4)/,
+      );
+    }
   });
 });
