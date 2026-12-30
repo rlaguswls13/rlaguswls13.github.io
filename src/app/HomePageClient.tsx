@@ -30,16 +30,18 @@ const contentCategoryInfo: Record<HomeContentCategory, { label: string; descript
   tech_study_series: { label: "학습 시리즈", description: "여러 편으로 이어지는 학습 시리즈" },
   problem_solving: { label: "문제 해결", description: "실무 장애 분석과 개선 과정" },
   competition_event: { label: "대회·행사", description: "도전과 경험에서 얻은 인사이트" },
+  experience_review: { label: "체험·후기", description: "제품과 기술 체험 후 느낀 점과 리뷰" },
   blog: { label: "개인일지", description: "개발과 커리어에 대한 생각과 기록" },
   education: { label: "교육일지", description: "Notion에 기록한 교육과 학습 내용" },
 };
 
-const filters: HomeFilter[] = ["tech_study", "tech_study_series", "problem_solving", "competition_event", "journal"];
+const filters: HomeFilter[] = ["tech_study", "tech_study_series", "problem_solving", "competition_event", "experience_review", "journal"];
 const filterInfo: Record<HomeFilter, { label: string; description: string }> = {
   tech_study: contentCategoryInfo.tech_study,
   tech_study_series: contentCategoryInfo.tech_study_series,
   problem_solving: contentCategoryInfo.problem_solving,
   competition_event: contentCategoryInfo.competition_event,
+  experience_review: contentCategoryInfo.experience_review,
   journal: { label: "일지", description: "Notion에 기록한 교육과 개인 기록" },
 };
 const devlogCategories: Exclude<DevlogCategory, "blog">[] = [
@@ -47,6 +49,7 @@ const devlogCategories: Exclude<DevlogCategory, "blog">[] = [
   "tech_study_series",
   "problem_solving",
   "competition_event",
+  "experience_review",
 ];
 const fixedDevlogEntries: HomeEntry[] = devlogCategories.flatMap((category) =>
   ((devlogData[category] || []) as DevlogEntry[]).map((entry) => ({ ...entry, category })),

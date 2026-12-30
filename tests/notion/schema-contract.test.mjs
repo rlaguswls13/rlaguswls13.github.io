@@ -44,6 +44,22 @@ describe("Notion schema and manifest contracts", () => {
     expect(NOTION_SCHEMA.devlog.categories).toContain("tech_study_series");
   });
 
+  it("Given the experience-review category When a page uses it Then the devlog schema accepts it", () => {
+    const result = validateNotionPage("devlog", {
+      id,
+      properties: {
+        title: { type: "title", title: [{ plain_text: "Eyewear review" }] },
+        category: { type: "select", select: { name: "experience_review" } },
+        subcategory: { type: "select", select: { name: "event" } },
+        tags: { type: "multi_select", multi_select: [] },
+        created_date: { type: "date", date: { start: "2026-12-30" } },
+      },
+    });
+
+    expect(result).toEqual({ valid: true, violations: [] });
+    expect(NOTION_SCHEMA.devlog.categories).toContain("experience_review");
+  });
+
   it("Given a journal page with a select slug When it is validated Then it is accepted", () => {
     const result = validateNotionPage("journal", {
       id,

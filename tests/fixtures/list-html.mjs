@@ -11,7 +11,7 @@ export const listRouteContracts = [
     // stable date sort, so same-date entries tie-break by it (see
     // src/app/devlog/page.tsx). The characterization test must replay the
     // same order or it disagrees with the exported HTML on ties.
-    categoryOrder: ["tech_study", "tech_study_series", "problem_solving", "competition_event"],
+    categoryOrder: ["tech_study", "tech_study_series", "problem_solving", "competition_event", "experience_review"],
     firstTitle: "스레드 풀 : 스레드 풀을 이용하는 이유?",
     visibleCount: 6,
   },

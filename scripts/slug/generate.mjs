@@ -23,6 +23,7 @@ const CATEGORIES = [
   "tech_study_series",
   "problem_solving",
   "competition_event",
+  "experience_review",
   "blog",
   "education",
 ];

@@ -19,7 +19,7 @@ export type TagSearchEntry = Readonly<{
 }>;
 
 const journalCategories = ["personal", "education"] as const;
-const devlogCategories = ["tech_study", "tech_study_series", "problem_solving", "competition_event"] as const;
+const devlogCategories = ["tech_study", "tech_study_series", "problem_solving", "competition_event", "experience_review"] as const;
 
 // The generated index only lists categories that currently have published MDX
 // files, so every known devlog category is treated as optionally present.
@@ -36,6 +36,7 @@ const devlogSubcategoryLabels: Record<(typeof devlogCategories)[number], string>
   tech_study_series: "학습 시리즈",
   problem_solving: "문제 해결",
   competition_event: "대회·행사",
+  experience_review: "체험·후기",
 };
 
 const journalSubcategoryLabels: Record<(typeof journalCategories)[number], string> = {

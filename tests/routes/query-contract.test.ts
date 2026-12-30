@@ -105,4 +105,11 @@ describe("list query contract", () => {
     ]);
     expect(hrefs.join("&")).not.toContain("pkg=");
   });
+
+  it("accepts the experience_review tab in canonical devlog queries", () => {
+    const state = devlogListQuery.parse(new URLSearchParams("tab=experience_review"));
+
+    expect(state.tab).toBe("experience_review");
+    expect(devlogListQuery.serialize(state)).toBe("tab=experience_review");
+  });
 });

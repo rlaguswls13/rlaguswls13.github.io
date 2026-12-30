@@ -16,6 +16,7 @@ const categoryLabels: Record<string, string> = {
   tech_study_series: "학습 시리즈",
   problem_solving: "문제 해결",
   competition_event: "대회·행사",
+  experience_review: "체험·후기",
   education: "교육일지",
   blog: "일지",
 };

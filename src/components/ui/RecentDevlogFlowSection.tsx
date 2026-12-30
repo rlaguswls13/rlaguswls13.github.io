@@ -33,6 +33,7 @@ const DEVLOG_TAB_ORDER: { key: Exclude<DevlogCategory, "blog">; label: string }[
   { key: "tech_study_series", label: "학습 시리즈" },
   { key: "problem_solving", label: "문제 해결 기록" },
   { key: "competition_event", label: "대회/행사" },
+  { key: "experience_review", label: "체험·후기" },
 ];
 
 const CARDS_PER_VIEW = 3;
