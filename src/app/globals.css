@@ -5547,3 +5547,90 @@ body {
     animation: none;
   }
 }
+
+/* ================================================================
+   MANUAL ADSENSE PLACEMENTS (sidebar / in-article / bottom)
+   Unfilled collapse follows Google official data-ad-status rule.
+================================================================ */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
+.ad-slot-shell:has(> ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}
+
+.ad-slot-shell {
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  overflow: clip;
+}
+
+.ad-slot-label {
+  display: block;
+  margin-block-end: 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ad-slot-in-article {
+  margin-block: 36px;
+}
+
+.ad-slot-bottom {
+  margin-block: 32px 0;
+}
+
+.ad-slot-sidebar {
+  inline-size: 100%;
+}
+
+.detail-reading-layout {
+  display: block;
+  min-inline-size: 0;
+}
+
+.detail-reading-layout.has-ad-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+}
+
+.detail-reading-main {
+  min-inline-size: 0;
+}
+
+.detail-ad-rail {
+  inline-size: 300px;
+}
+
+.detail-ad-rail-sticky {
+  position: sticky;
+  inset-block-start: 92px;
+}
+
+.tech-home-sidebar:has(> .tech-sidebar-ad) > .tech-sidebar-card:last-of-type {
+  flex: 0 0 auto;
+}
+
+.tech-sidebar-ad {
+  margin-block-start: 0;
+}
+
+@media (max-width: 1199px) {
+  .detail-reading-layout.has-ad-rail {
+    display: block;
+  }
+
+  .detail-ad-rail {
+    display: none;
+  }
+}

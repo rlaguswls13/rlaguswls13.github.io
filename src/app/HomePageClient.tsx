@@ -14,6 +14,7 @@ import { getDevlogThumbnail } from "@/lib/thumbnails";
 import { getDevlogHref } from "@/lib/devlog-slugs";
 import { devlogListQuery, journalListQuery } from "@/lib/list-query";
 import { Dialog } from "@/components/ui/Dialog";
+import { AdSenseSlot } from "@/components/ui/AdSenseSlot";
 
 // The generated index only carries the devlog categories that currently have
 // published MDX files, so treat every known category as optionally present.
@@ -89,7 +90,12 @@ function getCategoryListHref(category: HomeFilter) {
     : devlogListQuery.href({ tab: category });
 }
 
-export default function HomePageClient() {
+type SidebarAdConfig = {
+  client: string | null;
+  slot: string | null;
+};
+
+export default function HomePageClient({ sidebarAd }: { sidebarAd?: SidebarAdConfig } = {}) {
   const [activeCategory, setActiveCategory] = useState<"all" | HomeFilter>("all");
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
   const visibleEntries = sortedHomeEntries
@@ -243,6 +249,15 @@ export default function HomePageClient() {
               })}
             </div>
           </section>
+
+          {sidebarAd ? (
+            <AdSenseSlot
+              client={sidebarAd.client}
+              slot={sidebarAd.slot}
+              placement="sidebar"
+              className="tech-sidebar-ad"
+            />
+          ) : null}
         </aside>
       </div>
 

@@ -51,6 +51,9 @@ describe("static build resources", () => {
       env: {
         GISCUS_INFO: giscusInfo,
         ADSENSE_ACCOUNT: "ca-pub-1234",
+        ADSENSE_SLOT_SIDEBAR: "1111111111",
+        ADSENSE_SLOT_IN_ARTICLE: "2222222222",
+        ADSENSE_SLOT_BOTTOM: "3333333333",
         GA4_PROPERTY_ID: "G-TEST123",
         SEARCH_CONSOLE_VERIFICATION: "verification-token",
         SEARCH_ADVISER_VERIFICATION: "naver-verification-token",
@@ -62,6 +65,11 @@ describe("static build resources", () => {
       ...JSON.parse(giscusInfo),
       google: {
         adsenseAccount: "ca-pub-1234",
+        adsenseSlots: {
+          sidebar: "1111111111",
+          inArticle: "2222222222",
+          bottom: "3333333333",
+        },
         ga4MeasurementId: "G-TEST123",
         searchConsoleVerification: "verification-token",
       },
@@ -85,6 +93,11 @@ describe("static build resources", () => {
     const config = JSON.parse(await readFile(path.join(root, ".cache", "build", "public-config.json"), "utf8"));
     expect(config.google).toEqual({
       adsenseAccount: null,
+      adsenseSlots: {
+        sidebar: null,
+        inArticle: null,
+        bottom: null,
+      },
       ga4MeasurementId: null,
       searchConsoleVerification: null,
     });

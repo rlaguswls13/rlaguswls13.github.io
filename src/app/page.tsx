@@ -1,6 +1,7 @@
 import { JsonLd } from "@/lib/seo/JsonLd";
 import { buildRootJsonLd } from "@/lib/seo/metadata";
 import { buildRouteMetadata, buildStaticRouteMetadata, siteAuthor } from "@/lib/seo/routes";
+import { siteConfig } from "@/lib/site";
 import HomePageClient from "./HomePageClient";
 
 const rootMetadata = buildStaticRouteMetadata("root");
@@ -16,7 +17,12 @@ export default function TechBlogHome() {
     <>
       <JsonLd id="website-json-ld" document={rootJsonLd.website} />
       <JsonLd id="person-json-ld" document={rootJsonLd.person} />
-      <HomePageClient />
+      <HomePageClient
+        sidebarAd={{
+          client: siteConfig.google.adsenseAccount,
+          slot: siteConfig.google.adsenseSlots.sidebar,
+        }}
+      />
     </>
   );
 }

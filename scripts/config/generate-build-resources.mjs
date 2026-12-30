@@ -15,6 +15,11 @@ export async function generateBuildResources({ root = process.cwd(), env = proce
     ...parseGiscusInfo(env.GISCUS_INFO),
     google: {
       adsenseAccount: optionalValue(env.ADSENSE_ACCOUNT),
+      adsenseSlots: {
+        sidebar: optionalValue(env.ADSENSE_SLOT_SIDEBAR),
+        inArticle: optionalValue(env.ADSENSE_SLOT_IN_ARTICLE),
+        bottom: optionalValue(env.ADSENSE_SLOT_BOTTOM),
+      },
       ga4MeasurementId: optionalValue(env.GA4_PROPERTY_ID),
       searchConsoleVerification: optionalValue(env.SEARCH_CONSOLE_VERIFICATION),
     },

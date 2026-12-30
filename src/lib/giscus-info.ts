@@ -9,9 +9,16 @@ export type GiscusInfo = {
   };
 };
 
+export type AdSenseSlots = {
+  sidebar: string | null;
+  inArticle: string | null;
+  bottom: string | null;
+};
+
 export type PublicBuildConfig = GiscusInfo & {
   google: {
     adsenseAccount: string | null;
+    adsenseSlots: AdSenseSlots;
     ga4MeasurementId: string | null;
     searchConsoleVerification: string | null;
   };
@@ -72,6 +79,20 @@ export function parseGiscusInfo(serialized: string | undefined): GiscusInfo {
   return parseGiscusRecord(parseJson(serialized, "GISCUS_INFO"), "GISCUS_INFO");
 }
 
+function parseAdSenseSlots(value: unknown): AdSenseSlots {
+  if (value === undefined) {
+    return { sidebar: null, inArticle: null, bottom: null };
+  }
+  if (!isRecord(value)) {
+    throw new Error("public build config.google.adsenseSlots must be an object");
+  }
+  return {
+    sidebar: optionalString(value, "sidebar", "google.adsenseSlots"),
+    inArticle: optionalString(value, "inArticle", "google.adsenseSlots"),
+    bottom: optionalString(value, "bottom", "google.adsenseSlots"),
+  };
+}
+
 export function parsePublicBuildConfig(serialized: string | undefined): PublicBuildConfig {
   const value = parseJson(serialized, "public build config");
   const giscusInfo = parseGiscusRecord(value, "public build config");
@@ -85,6 +106,7 @@ export function parsePublicBuildConfig(serialized: string | undefined): PublicBu
     ...giscusInfo,
     google: {
       adsenseAccount: optionalString(value.google, "adsenseAccount", "google"),
+      adsenseSlots: parseAdSenseSlots(value.google.adsenseSlots),
       ga4MeasurementId: optionalString(value.google, "ga4MeasurementId", "google"),
       searchConsoleVerification: optionalString(value.google, "searchConsoleVerification", "google"),
     },

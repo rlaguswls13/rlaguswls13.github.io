@@ -23,6 +23,7 @@ import { NotionDivider } from "@/components/ui/notion/NotionDivider";
 import { NotionIndent } from "@/components/ui/notion/NotionIndent";
 import { NotionCode } from "@/components/ui/notion/NotionCode";
 import { MermaidDiagram } from "@/components/ui/notion/MermaidDiagram";
+import { AdSenseSlot } from "@/components/ui/AdSenseSlot";
 import { GiscusComments } from "@/components/ui/GiscusComments";
 import recommendationData from "@/data/indexes/devlog-recommendations.json";
 import { RelatedDevlogs, type RelatedDevlogItem } from "@/components/ui/RelatedDevlogs";
@@ -36,6 +37,7 @@ import { buildBlogPostingJsonLd } from "@/lib/seo/metadata";
 import { buildRouteMetadata, siteAuthor } from "@/lib/seo/routes";
 import { siteConfig } from "@/lib/site";
 import { rehypeArticleToc } from "@/lib/content/rehype-article-toc";
+import { rehypeInArticleAd } from "@/lib/content/rehype-in-article-ad";
 import { rehypeMermaid } from "@/lib/content/rehype-mermaid";
 
 type DevlogPageIndexItem = {
@@ -149,6 +151,23 @@ export default async function DevlogDetailPage({
   const recommendationItems = recommendationData.items as Record<string, RelatedDevlogItem[]>;
   const relatedDevlogs = recommendationItems[`${category}/${pageEntry.id}`] || [];
   const jsonLd = buildBlogPostingJsonLd(metadataForEntry(pageEntry));
+  const { adsenseAccount, adsenseSlots } = siteConfig.google;
+  const isReadyDraft = data.status === "ready";
+  const hasSidebarAd = Boolean(!isReadyDraft && adsenseAccount && adsenseSlots.sidebar);
+  const hasInArticleAd = Boolean(!isReadyDraft && adsenseAccount && adsenseSlots.inArticle);
+  const hasBottomAd = Boolean(!isReadyDraft && adsenseAccount && adsenseSlots.bottom);
+  const mdxComponents = hasInArticleAd
+    ? {
+        ...components,
+        "in-article-ad": () => (
+          <AdSenseSlot
+            client={adsenseAccount}
+            slot={adsenseSlots.inArticle}
+            placement="in-article"
+          />
+        ),
+      }
+    : components;
 
   return (
     <main className="detail-content-page devlog-detail-page">
@@ -167,32 +186,55 @@ export default async function DevlogDetailPage({
 
       <RelatedDevlogs items={relatedDevlogs} />
 
-      <div className="mdx-content">
-        {data.status === "ready" ? (
-          <EditingPlaceholder />
-        ) : (
-          <MDXRemote
-            source={content}
-            components={components}
-            options={{
-              mdxOptions: {
-                rehypePlugins: [
-                  rehypeMermaid,
-                  rehypeArticleToc,
-                  [
-                    rehypePrettyCode,
-                    {
-                      theme: "github-dark-dimmed",
-                      keepBackground: true,
-                    },
-                  ],
-                ],
-              },
-            }}
-          />
-        )}
+      <div className={hasSidebarAd ? "detail-reading-layout has-ad-rail" : "detail-reading-layout"}>
+        <div className="detail-reading-main">
+          <div className="mdx-content">
+            {isReadyDraft ? (
+              <EditingPlaceholder />
+            ) : (
+              <MDXRemote
+                source={content}
+                components={mdxComponents}
+                options={{
+                  mdxOptions: {
+                    rehypePlugins: [
+                      rehypeMermaid,
+                      rehypeArticleToc,
+                      ...(hasInArticleAd ? [rehypeInArticleAd] : []),
+                      [
+                        rehypePrettyCode,
+                        {
+                          theme: "github-dark-dimmed",
+                          keepBackground: true,
+                        },
+                      ],
+                    ],
+                  },
+                }}
+              />
+            )}
+          </div>
+          {hasBottomAd ? (
+            <AdSenseSlot
+              client={adsenseAccount}
+              slot={adsenseSlots.bottom}
+              placement="bottom"
+            />
+          ) : null}
+          <GiscusComments config={siteConfig.giscus} term={pageEntry.discussionTerm} />
+        </div>
+        {hasSidebarAd ? (
+          <div className="detail-ad-rail">
+            <div className="detail-ad-rail-sticky">
+              <AdSenseSlot
+                client={adsenseAccount}
+                slot={adsenseSlots.sidebar}
+                placement="sidebar"
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
-      <GiscusComments config={siteConfig.giscus} term={pageEntry.discussionTerm} />
     </main>
   );
 }

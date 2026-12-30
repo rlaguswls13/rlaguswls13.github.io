@@ -57,17 +57,22 @@ describe("GitHub Pages deployment contracts", () => {
   });
 
   it("passes public build configuration through repository variables", () => {
-    const deploy = workflow("deploy.yml");
-    const buildStart = deploy.indexOf("- name: Build static export");
-    const buildEnd = deploy.indexOf("- name: Upload verified Pages artifact", buildStart);
-    const buildStep = deploy.slice(buildStart, buildEnd);
+    for (const name of ["deploy.yml", "fetch-notion.yml"]) {
+      const content = workflow(name);
+      const buildStart = content.indexOf("- name: Build static export");
+      const buildEnd = content.indexOf("- name: Upload verified Pages artifact", buildStart);
+      const buildStep = content.slice(buildStart, buildEnd);
 
-    expect(buildStart).toBeGreaterThan(-1);
-    expect(buildEnd).toBeGreaterThan(buildStart);
-    expect(buildStep).toContain("ADSENSE_ACCOUNT: \${{ vars.ADSENSE_ACCOUNT }}");
-    expect(buildStep).toContain("GA4_PROPERTY_ID: \${{ vars.GA4_PROPERTY_ID }}");
-    expect(buildStep).toContain("SEARCH_CONSOLE_VERIFICATION: \${{ vars.SEARCH_CONSOLE_VERIFICATION }}");
-    expect(buildStep).toContain("GISCUS_INFO: \${{ vars.GISCUS_INFO }}");
+      expect(buildStart).toBeGreaterThan(-1);
+      expect(buildEnd).toBeGreaterThan(buildStart);
+      expect(buildStep).toContain("ADSENSE_ACCOUNT: \${{ vars.ADSENSE_ACCOUNT }}");
+      expect(buildStep).toContain("ADSENSE_SLOT_SIDEBAR: \${{ vars.ADSENSE_SLOT_SIDEBAR }}");
+      expect(buildStep).toContain("ADSENSE_SLOT_IN_ARTICLE: \${{ vars.ADSENSE_SLOT_IN_ARTICLE }}");
+      expect(buildStep).toContain("ADSENSE_SLOT_BOTTOM: \${{ vars.ADSENSE_SLOT_BOTTOM }}");
+      expect(buildStep).toContain("GA4_PROPERTY_ID: \${{ vars.GA4_PROPERTY_ID }}");
+      expect(buildStep).toContain("SEARCH_CONSOLE_VERIFICATION: \${{ vars.SEARCH_CONSOLE_VERIFICATION }}");
+      expect(buildStep).toContain("GISCUS_INFO: \${{ vars.GISCUS_INFO }}");
+    }
   });
 
   it("uses only metadata for Search Console verification", () => {
