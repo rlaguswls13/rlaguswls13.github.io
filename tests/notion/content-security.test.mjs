@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { pageToMdxBody, richTextToMarkdown } from "../../scripts/notion/transfer/notion-blocks-to-mdx.mjs";
 import { convertMdxComponents } from "../../scripts/notion/transfer/component-mappings.mjs";
 import { normalizeLegacyEscapedTables } from "../../scripts/notion/transfer/legacy-table-normalizer.mjs";
+import { rehypeArticleToc } from "../../src/lib/content/rehype-article-toc.ts";
 
 const approvedImageUrl = "https://prod-files-secure.s3.us-west-2.amazonaws.com/image.png";
 
@@ -399,5 +400,38 @@ describe("Notion content security boundaries", () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("Given a Notion page starting with a bullet list When converted Then the TOC stays tight and separate from body bullets", async () => {
+    // Given: a leading bullet list followed by a heading_2 section.
+    const client = {
+      async getBlockChildren() {
+        return [
+          {
+            id: "bullet-1",
+            type: "bulleted_list_item",
+            has_children: false,
+            bulleted_list_item: { rich_text: [{ plain_text: "방문 장소: 하우스 노웨어 서울" }] },
+          },
+          {
+            id: "heading-1",
+            type: "heading_2",
+            has_children: false,
+            heading_2: { rich_text: [{ plain_text: "방문 및 첫인상" }] },
+          },
+        ];
+      },
+    };
+
+    // When: converted to MDX body and compiled with rehypeArticleToc.
+    const body = await pageToMdxBody(client, "page");
+    const compiled = String(await compile(body, { rehypePlugins: [rehypeArticleToc] }));
+
+    // Then: the TOC block does not swallow the intro bullet or wrap links in paragraph tags.
+    expect(body).toContain("{/* toc */}");
+    const tocMatch = compiled.match(/_jsxs\(_components\.details,[\s\S]*?_jsxs\(_components\.ul,[\s\S]*?\]\s*\}\)/u);
+    expect(tocMatch).not.toBeNull();
+    expect(tocMatch[0]).not.toContain("방문 장소: 하우스 노웨어 서울");
+    expect(tocMatch[0]).not.toContain("_components.p");
   });
 });

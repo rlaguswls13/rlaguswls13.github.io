@@ -314,9 +314,11 @@ export async function pageToMdxBody(client, pageId, options = {}) {
   };
   const markup = await blocksToMarkup(client, pageId, 0, context);
   const toc = tableOfContents(context.headings);
+  const needsTocBoundary = Boolean(toc) && /^\s*(?:[-*+]|\d+\.)\s/u.test(markup);
+  const tocSection = needsTocBoundary ? `${toc}{/* toc */}\n\n` : toc;
   const content = context.childPageCount > 0
-    ? `\n<notion-project-tabs>\n\n${toc}${markup}</notion-project-tabs>\n`
-    : `${toc}${markup}`;
+    ? `\n<notion-project-tabs>\n\n${tocSection}${markup}</notion-project-tabs>\n`
+    : `${tocSection}${markup}`;
   return convertMdxComponents(
     normalizeLegacyEscapedTables(content),
     componentMapFor(options.pageName, options.componentMap),
